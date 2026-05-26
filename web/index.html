@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS SENTINEL: AI-Driven Traffic Violation Detection</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Holographic Background Overlay -->
+    <div class="hologram-grid"></div>
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+
+    <!-- MAIN APP SHELL -->
+    <div class="app-container">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>NEXUS SENTINEL</h1>
+                    <span>TRAFFIC SURVEILLANCE</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-circle-nodes"></i>
+                    <span>CCTV Control Room</span>
+                </button>
+                <button class="nav-item" data-tab="imagelab">
+                    <i class="fa-solid fa-microscope"></i>
+                    <span>ANPR Image Lab</span>
+                </button>
+                <button class="nav-item" data-tab="analytics">
+                    <i class="fa-solid fa-chart-column"></i>
+                    <span>Research Analytics</span>
+                </button>
+                <button class="nav-item" data-tab="architecture">
+                    <i class="fa-solid fa-diagram-project"></i>
+                    <span>System Workflow</span>
+                </button>
+                <button class="nav-item" data-tab="paper">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <span>Research Paper</span>
+                </button>
+                <button class="nav-item" data-tab="codestudio">
+                    <i class="fa-solid fa-code"></i>
+                    <span>Code Studio</span>
+                </button>
+                <button class="nav-item" data-tab="files">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>Project Workspace</span>
+                </button>
+            </nav>
+
+            <div class="system-status-card">
+                <div class="status-header">
+                    <span class="pulse-dot"></span>
+                    <span>FASTAPI ENGINE ONLINE</span>
+                </div>
+                <div class="status-metric">
+                    <span class="label">GPU TELEMETRY</span>
+                    <span class="value text-emerald">28.4 FPS</span>
+                </div>
+                <div class="status-metric">
+                    <span class="label">HARDWARE SPEC</span>
+                    <span class="value">RTX 3080 GPU</span>
+                </div>
+                <div class="status-metric">
+                    <span class="label">CPU TEMP</span>
+                    <span class="value">54°C</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="main-content">
+            
+            <!-- HEADER BAR -->
+            <header class="top-header">
+                <div class="page-title">
+                    <h2 id="current-tab-title">CCTV Control Room</h2>
+                    <p id="current-tab-desc">Real-time zero-shot vehicle tracking, red light jumping & speed violation logs.</p>
+                </div>
+                
+                <div class="header-actions">
+                    <div class="server-badge">
+                        <span class="server-dot green"></span>
+                        <span>FastAPI: localhost:8000</span>
+                    </div>
+                    <div class="server-badge">
+                        <span class="server-dot blue"></span>
+                        <span>DB Connection: Active</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: CCTV CONTROL ROOM -->
+            <section class="tab-content active" id="dashboard-tab">
+                <div class="dashboard-grid">
+                    
+                    <!-- LEFT COLUMN: CCTV FEED -->
+                    <div class="cctv-container card-panel">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <i class="fa-solid fa-video text-cyan"></i>
+                                <span>LIVE CAMERA MONITOR</span>
+                            </div>
+                            <div class="cctv-meta">
+                                <span class="recording-badge"><span class="red-dot"></span>REC</span>
+                                <span id="cctv-timestamp">2026-05-26 22:54:00</span>
+                            </div>
+                        </div>
+
+                        <!-- CCTV MONITOR VIEWPORT -->
+                        <div class="cctv-viewport" id="viewport-container">
+                            <!-- Canvas Overlay for Bounding Boxes -->
+                            <canvas id="cctv-canvas"></canvas>
+                            
+                            <!-- Video Player -->
+                            <video id="cctv-video" loop muted playsinline>
+                                <source src="../Rash-Driving/cctv-v1.mp4" type="video/mp4">
+                                Your browser does not support the video tag.
+                            </video>
+
+                            <!-- Floating CCTV Traffic Light Signal Overlay -->
+                            <div class="cctv-signal-light-overlay" id="cctv-screen-light" title="Click to manually cycle lights" style="display: none !important;">
+                                <span class="lens red" id="screen-lens-red"></span>
+                                <span class="lens yellow" id="screen-lens-yellow"></span>
+                                <span class="lens green active" id="screen-lens-green"></span>
+                            </div>
+
+                            <!-- Custom Play Overlay -->
+                            <div class="cctv-overlay" id="play-overlay">
+                                <div class="play-btn">
+                                    <i class="fa-solid fa-play"></i>
+                                </div>
+                                <span>INITIALIZE CAMERA FEED</span>
+                            </div>
+
+                            <!-- Critical Alarm Indicator -->
+                            <div class="alarm-banner" id="alarm-banner">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                                <span id="alarm-text">VIOLATION DETECTED</span>
+                            </div>
+
+                            <!-- Virtual Scanline Effect -->
+                            <div class="cctv-scanline"></div>
+                        </div>
+
+                        <!-- CCTV FEED CONTROLS -->
+                        <div class="cctv-controls">
+                            <div class="control-group video-selector">
+                                <label for="video-select"><i class="fa-solid fa-film"></i> CCTV Feed Selection</label>
+                                <select id="video-select" disabled>
+                                    <option value="../Rash-Driving/cctv-v1.mp4" selected>CCTV Intersection Feed 1 (cctv-v1.mp4)</option>
+                                </select>
+                            </div>
+
+                            <div class="controls-row mt-15">
+                                <div class="control-group" style="display: none !important;">
+                                    <label><i class="fa-solid fa-traffic-light"></i> Traffic Light Signal Mode</label>
+                                    <div class="signal-buttons">
+                                        <button class="signal-btn red" id="signal-red-btn" title="Force Red Light">
+                                            <span class="light-dot red"></span> RED
+                                        </button>
+                                        <button class="signal-btn yellow" id="signal-yellow-btn" title="Force Yellow Light">
+                                            <span class="light-dot yellow"></span> YEL
+                                        </button>
+                                        <button class="signal-btn green active" id="signal-green-btn" title="Force Green Light">
+                                            <span class="light-dot green"></span> GRN
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="control-group check-toggle" style="display: none !important;">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="auto-signal-toggle" checked>
+                                        <span class="slider round"></span>
+                                    </label>
+                                    <span class="toggle-label"><i class="fa-solid fa-rotate"></i> Auto-Cycle</span>
+                                </div>
+
+                                <div class="control-group check-toggle">
+                                    <label class="toggle-switch border-orange">
+                                        <input type="checkbox" id="violations-only-toggle">
+                                        <span class="slider round"></span>
+                                    </label>
+                                    <span class="toggle-label text-orange"><i class="fa-solid fa-bullseye"></i> Violators Only</span>
+                                </div>
+                            </div>
+
+                            <div class="controls-row mt-15">
+                                <div class="control-group slider-group">
+                                    <div class="slider-label">
+                                        <span><i class="fa-solid fa-ruler-horizontal"></i> Stop Line Y-Coordinate:</span>
+                                        <span id="stop-line-val" class="text-cyan">250px</span>
+                                    </div>
+                                    <input type="range" id="stop-line-slider" min="100" max="480" value="250">
+                                </div>
+
+                                <div class="control-group slider-group">
+                                    <div class="slider-label">
+                                        <span><i class="fa-solid fa-sliders"></i> YOLO Conf Threshold:</span>
+                                        <span id="conf-val" class="text-cyan">0.45</span>
+                                    </div>
+                                    <input type="range" id="conf-slider" min="0.10" max="0.90" step="0.05" value="0.45">
+                                </div>
+                            </div>
+
+                            <div class="controls-footer mt-15">
+                                <button class="btn-primary" id="btn-play-pause">
+                                    <i class="fa-solid fa-play"></i> Start Video
+                                </button>
+                                <button class="btn-secondary" id="btn-reset-counters">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset System Logs
+                                </button>
+                                <span class="tip-text"><i class="fa-solid fa-circle-info"></i> Tip: You can drag the red line directly on the screen!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: TELEMETRY & LIVE ALARM FEED -->
+                    <div class="telemetry-panel">
+                        
+                        <!-- QUANTITATIVE STATS METRICS -->
+                        <div class="stats-grid">
+                            <div class="stat-card border-cyan">
+                                <div class="stat-icon bg-cyan">
+                                    <i class="fa-solid fa-car"></i>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-title">Active Vehicles</span>
+                                    <h3 class="stat-number" id="stats-active-vehicles">0</h3>
+                                    <span class="stat-subtitle">Being Tracked (YOLOv8m)</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-card border-red">
+                                <div class="stat-icon bg-red">
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-title">Red Light Violations</span>
+                                    <h3 class="stat-number text-red animate-pulse" id="stats-red-violations">0</h3>
+                                    <span class="stat-subtitle">Digital Challans Auto-Issued</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-card border-orange">
+                                <div class="stat-icon bg-orange">
+                                    <i class="fa-solid fa-gauge-high"></i>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-title">Speed Violations</span>
+                                    <h3 class="stat-number text-orange" id="stats-speed-violations">0</h3>
+                                    <span class="stat-subtitle">Speed Threshold > 60 km/h</span>
+                                </div>
+                            </div>
+
+                            <div class="stat-card border-green">
+                                <div class="stat-icon bg-green">
+                                    <i class="fa-solid fa-calculator"></i>
+                                </div>
+                                <div class="stat-body">
+                                    <span class="stat-title">Avg Flow Speed</span>
+                                    <h3 class="stat-number text-green" id="stats-avg-speed">0 km/h</h3>
+                                    <span class="stat-subtitle">Optical-Flow estimation</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- LIVE VIOLATIONS STREAM LOG -->
+                        <div class="card-panel flex-grow mt-20">
+                            <div class="panel-header">
+                                <div class="panel-title">
+                                    <i class="fa-solid fa-clock-rotate-left text-red"></i>
+                                    <span>REAL-TIME VIOLATIONS FEED</span>
+                                </div>
+                                <span class="badge bg-red-dim" id="violations-badge">0 NEW</span>
+                            </div>
+
+                            <div class="violations-log-container">
+                                <div class="empty-log-state" id="empty-log-state">
+                                    <i class="fa-solid fa-clipboard-check text-cyan"></i>
+                                    <span>SYSTEM NOMINAL</span>
+                                    <p>No traffic violations captured on this feed yet. Active surveillance ongoing.</p>
+                                </div>
+
+                                <div class="violations-feed" id="violations-feed-list">
+                                    <!-- Dynamic violation cards go here -->
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: ANPR IMAGE LABORATORY -->
+            <section class="tab-content" id="imagelab-tab">
+                <div class="imagelab-grid">
+                    
+                    <!-- FRAME SELECTOR & OVERLAY DISPLAY -->
+                    <div class="card-panel">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <i class="fa-solid fa-images text-cyan"></i>
+                                <span>Deep-Learning Sample Frame Analyzer</span>
+                            </div>
+                        </div>
+
+                        <div class="frame-selector-tabs">
+                            <button class="frame-tab active" data-frame="frame100">
+                                <span>Frame Index 100</span>
+                                <small>Intersection Overview</small>
+                            </button>
+                            <button class="frame-tab" data-frame="frame140">
+                                <span>Frame Index 140</span>
+                                <small>Traffic Convergence</small>
+                            </button>
+                            <button class="frame-tab" data-frame="frame180">
+                                <span>Frame Index 180</span>
+                                <small>High Density Feed</small>
+                            </button>
+                        </div>
+
+                        <div class="analysis-split">
+                            <!-- Visual Frame Wrapper -->
+                            <div class="image-viewer-container">
+                                <img id="analysis-image" src="../sample_frame_100.jpg" alt="Sample Frame">
+                                <div class="canvas-bounding-overlay" id="image-overlay-container">
+                                    <!-- Dynamic SVGs/Divs for bounding boxes -->
+                                </div>
+                                <div class="image-viewer-overlay-actions">
+                                    <button class="btn-overlay" id="toggle-violation-view" data-state="normal">
+                                        <i class="fa-solid fa-triangle-exclamation text-red"></i> Show Red Light Violation
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Annotations Sidebar -->
+                            <div class="frame-annotations-sidebar">
+                                <div class="section-title">
+                                    <i class="fa-solid fa-tags text-cyan"></i>
+                                    <span>Detections Map</span>
+                                </div>
+                                <div id="frame-detections-list" class="detections-list-wrapper">
+                                    <!-- Bounding box information cards -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OCR PIPELINE DETAIL -->
+                    <div class="card-panel">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <i class="fa-solid fa-rectangle-ad text-cyan"></i>
+                                <span>ANPR Extraction Pipeline (WPOD-Net + Tesseract 5.0)</span>
+                            </div>
+                        </div>
+
+                        <div class="anpr-stepper">
+                            <!-- Step 1: Input -->
+                            <div class="anpr-step active" id="anpr-step-1">
+                                <div class="step-num">1</div>
+                                <div class="step-content">
+                                    <h4>Offending Vehicle Crop</h4>
+                                    <div class="step-preview-box">
+                                        <div class="crop-container" id="anpr-crop-vehicle">
+                                            <!-- Crop background from JavaScript -->
+                                        </div>
+                                    </div>
+                                    <span class="model-badge">YOLOv8m Crop</span>
+                                </div>
+                            </div>
+                            
+                            <!-- Arrow -->
+                            <div class="step-arrow"><i class="fa-solid fa-angles-right"></i></div>
+
+                            <!-- Step 2: Localization -->
+                            <div class="anpr-step active" id="anpr-step-2">
+                                <div class="step-num">2</div>
+                                <div class="step-content">
+                                    <h4>WPOD-Net Plate ROI</h4>
+                                    <div class="step-preview-box">
+                                        <div class="crop-container plate" id="anpr-crop-plate">
+                                            <!-- Crop of plate -->
+                                        </div>
+                                    </div>
+                                    <span class="model-badge">WPOD-Net BBox</span>
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div class="step-arrow"><i class="fa-solid fa-angles-right"></i></div>
+
+                            <!-- Step 3: Binarization -->
+                            <div class="anpr-step active" id="anpr-step-3">
+                                <div class="step-num">3</div>
+                                <div class="step-content">
+                                    <h4>CLAHE & Binarization</h4>
+                                    <div class="step-preview-box bg-binary">
+                                        <div class="crop-container plate binary" id="anpr-crop-binary">
+                                            <!-- Binarized plate -->
+                                        </div>
+                                    </div>
+                                    <span class="model-badge">Threshold Filters</span>
+                                </div>
+                            </div>
+
+                            <!-- Arrow -->
+                            <div class="step-arrow"><i class="fa-solid fa-angles-right"></i></div>
+
+                            <!-- Step 4: Tesseract Readout -->
+                            <div class="anpr-step active" id="anpr-step-4">
+                                <div class="step-num">4</div>
+                                <div class="step-content">
+                                    <h4>OCR Text Recognition</h4>
+                                    <div class="ocr-readout-container">
+                                        <div class="ocr-digits" id="anpr-ocr-digits">KA 51 MB 8234</div>
+                                        <div class="ocr-confidence">
+                                            <span>Confidence Score:</span>
+                                            <strong id="anpr-ocr-conf" class="text-green">94.2%</strong>
+                                        </div>
+                                    </div>
+                                    <span class="model-badge">Tesseract 5.0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PaliGemma vs EasyOCR comparative info -->
+                        <div class="anpr-comparison mt-20">
+                            <div class="comparison-header">
+                                <i class="fa-solid fa-circle-nodes text-purple"></i>
+                                <span>Zero-Shot OCR Comparative Benchmarking (Deep Learning Experiment)</span>
+                            </div>
+                            <div class="comparison-grid">
+                                <div class="comp-engine">
+                                    <div class="engine-title">
+                                        <span>Gated PaliGemma VLM (3B Mix 448)</span>
+                                        <span class="badge bg-purple-dim">State-of-the-Art</span>
+                                    </div>
+                                    <p>Uses deep text prompts ("detect license plate") directly on vehicle images. Generates dewarped character bounding paths natively.</p>
+                                    <div class="comp-metric">
+                                        <span class="lbl">Plate String:</span>
+                                        <strong id="pg-plate-str">KA 51 MB 8234</strong>
+                                    </div>
+                                    <div class="comp-metric">
+                                        <span class="lbl">Confidence:</span>
+                                        <strong class="text-purple" id="pg-plate-conf">97.8%</strong>
+                                    </div>
+                                </div>
+
+                                <div class="comp-engine">
+                                    <div class="engine-title">
+                                        <span>EasyOCR Fallback Engine</span>
+                                        <span class="badge bg-cyan-dim">Standard CPU</span>
+                                    </div>
+                                    <p>Uses a standard PyTorch-based text detection framework (CRAFT) and a Recurrent Neural Network (LSTM) for zero-shot text readouts.</p>
+                                    <div class="comp-metric">
+                                        <span class="lbl">Plate String:</span>
+                                        <strong id="eo-plate-str">KAS1MB8234</strong>
+                                    </div>
+                                    <div class="comp-metric">
+                                        <span class="lbl">Confidence:</span>
+                                        <strong class="text-cyan" id="eo-plate-conf">89.3%</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: RESEARCH ANALYTICS -->
+            <section class="tab-content" id="analytics-tab">
+                <div class="analytics-layout">
+                    
+                    <!-- SUMMARY STATS OVERVIEW -->
+                    <div class="analytics-metrics-panel card-panel">
+                        <div class="panel-header">
+                            <div class="panel-title">
+                                <i class="fa-solid fa-square-poll-vertical text-cyan"></i>
+                                <span>Table III: Research Module Performance vs. YOLOv5 Baseline</span>
+                            </div>
+                        </div>
+
+                        <div class="comparison-cards-grid">
+                            
+                            <!-- Metric 1 -->
+                            <div class="metric-card">
+                                <div class="metric-desc">
+                                    <h4>Vehicle Detection mAP</h4>
+                                    <p>YOLOv8m fine-tuned vs YOLOv5 baseline on MS COCO & UrbanTracker dataset.</p>
+                                </div>
+                                <div class="metric-visual">
+                                    <div class="dual-progress">
+                                        <div class="progress-track">
+                                            <span class="lbl">YOLOv8m (Proposed)</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-emerald" style="width: 94.7%"></div>
+                                                <span class="num">94.7%</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-track baseline">
+                                            <span class="lbl">YOLOv5 (Baseline)</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-slate" style="width: 91.2%"></div>
+                                                <span class="num">91.2%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="gain-badge green"><i class="fa-solid fa-caret-up"></i> +3.5% AP</div>
+                            </div>
+
+                            <!-- Metric 2 -->
+                            <div class="metric-card">
+                                <div class="metric-desc">
+                                    <h4>Red-Light Detection Precision</h4>
+                                    <p>Precision of identifying vehicles breaching stop line Y-boundary under red states.</p>
+                                </div>
+                                <div class="metric-visual">
+                                    <div class="dual-progress">
+                                        <div class="progress-track">
+                                            <span class="lbl">Proposed System</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-emerald" style="width: 93.4%"></div>
+                                                <span class="num">93.4%</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-track baseline">
+                                            <span class="lbl">YOLOv5 Baseline</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-slate" style="width: 88.1%"></div>
+                                                <span class="num">88.1%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="gain-badge green"><i class="fa-solid fa-caret-up"></i> +5.3% Precision</div>
+                            </div>
+
+                            <!-- Metric 3 -->
+                            <div class="metric-card">
+                                <div class="metric-desc">
+                                    <h4>Over-Speed Detection F1-Score</h4>
+                                    <p>Harmonic mean of precision and recall for camera-calibrated optical flow speeds.</p>
+                                </div>
+                                <div class="metric-visual">
+                                    <div class="dual-progress">
+                                        <div class="progress-track">
+                                            <span class="lbl">Proposed System</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-emerald" style="width: 91.6%"></div>
+                                                <span class="num">91.6%</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-track baseline">
+                                            <span class="lbl">YOLOv5 Baseline</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-slate" style="width: 86.4%"></div>
+                                                <span class="num">86.4%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="gain-badge green"><i class="fa-solid fa-caret-up"></i> +5.2% F1</div>
+                            </div>
+
+                            <!-- Metric 4 -->
+                            <div class="metric-card">
+                                <div class="metric-desc">
+                                    <h4>ANPR License Plate OCR</h4>
+                                    <p>WPOD-Net character localization matched against Tesseract 5.0 lexicon dictionary.</p>
+                                </div>
+                                <div class="metric-visual">
+                                    <div class="dual-progress">
+                                        <div class="progress-track">
+                                            <span class="lbl">Proposed Pipeline</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-emerald" style="width: 94.2%"></div>
+                                                <span class="num">94.2%</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-track baseline">
+                                            <span class="lbl">YOLOv5 Baseline</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-slate" style="width: 89.7%"></div>
+                                                <span class="num">89.7%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="gain-badge green"><i class="fa-solid fa-caret-up"></i> +4.5% Acc</div>
+                            </div>
+
+                            <!-- Metric 5 -->
+                            <div class="metric-card">
+                                <div class="metric-desc">
+                                    <h4>DeepSORT Tracking (MOTA)</h4>
+                                    <p>Multiple Object Tracking Accuracy representing track ID persistence across intersections.</p>
+                                </div>
+                                <div class="metric-visual">
+                                    <div class="dual-progress">
+                                        <div class="progress-track">
+                                            <span class="lbl">DeepSORT (Proposed)</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-emerald" style="width: 79.8%"></div>
+                                                <span class="num">79.8%</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-track baseline">
+                                            <span class="lbl">YOLOv5 (Baseline)</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-slate" style="width: 74.3%"></div>
+                                                <span class="num">74.3%</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="gain-badge green"><i class="fa-solid fa-caret-up"></i> +5.5% MOTA</div>
+                            </div>
+
+                            <!-- Metric 6 -->
+                            <div class="metric-card">
+                                <div class="metric-desc">
+                                    <h4>Multiple Object ID Switches</h4>
+                                    <p>Total identity confusion counts over 6,000+ frames of UrbanTracker (Lower is better!).</p>
+                                </div>
+                                <div class="metric-visual">
+                                    <div class="dual-progress">
+                                        <div class="progress-track">
+                                            <span class="lbl">DeepSORT (Proposed)</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-emerald" style="width: 49.1%"></div> <!-- Visualizing (300-142)/300 = 50.8% scale -->
+                                                <span class="num">142 Sw.</span>
+                                            </div>
+                                        </div>
+                                        <div class="progress-track baseline">
+                                            <span class="lbl">YOLOv5 (Baseline)</span>
+                                            <div class="bar-container">
+                                                <div class="bar bg-red" style="width: 96.3%"></div> <!-- Visualizing (300-289)/300 -->
+                                                <span class="num">289 Sw.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="gain-badge green"><i class="fa-solid fa-caret-down"></i> -50.8% Switches</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DETAILED GRAPHS AND CHARTS ROW -->
+                    <div class="analytics-charts-grid">
+                        
+                        <!-- Visual representation of vehicle composition -->
+                        <div class="card-panel">
+                            <div class="panel-header">
+                                <div class="panel-title">
+                                    <i class="fa-solid fa-car-side text-cyan"></i>
+                                    <span>Surveillance Vehicle Demographics</span>
+                                </div>
+                            </div>
+                            <div class="pie-chart-wrapper">
+                                <!-- Draw beautiful SVG Doughnut Chart -->
+                                <svg class="doughnut-chart" viewBox="0 0 100 100">
+                                    <circle class="donut-ring" cx="50" cy="50" r="40" fill="transparent" stroke="#131e33" stroke-width="10"></circle>
+                                    
+                                    <!-- 54% Cars (Stroke-dasharray: 2 * PI * r * percent = 2 * 3.14159 * 40 * 0.54 = 135.7) -->
+                                    <circle class="donut-segment segment-1" cx="50" cy="50" r="40" fill="transparent" stroke="#00f5a0" stroke-width="10" stroke-dasharray="135.7 251.3" stroke-dashoffset="0"></circle>
+                                    
+                                    <!-- 22% Motorcycles (2 * PI * r * 0.22 = 55.3, Offset: -135.7) -->
+                                    <circle class="donut-segment segment-2" cx="50" cy="50" r="40" fill="transparent" stroke="#00d2ff" stroke-width="10" stroke-dasharray="55.3 251.3" stroke-dashoffset="-135.7"></circle>
+                                    
+                                    <!-- 14% Rickshaws (2 * PI * r * 0.14 = 35.2, Offset: -191.0) -->
+                                    <circle class="donut-segment segment-3" cx="50" cy="50" r="40" fill="transparent" stroke="#ffd200" stroke-width="10" stroke-dasharray="35.2 251.3" stroke-dashoffset="-191.0"></circle>
+                                    
+                                    <!-- 10% Trucks & Buses (2 * PI * r * 0.10 = 25.1, Offset: -226.2) -->
+                                    <circle class="donut-segment segment-4" cx="50" cy="50" r="40" fill="transparent" stroke="#ff3860" stroke-width="10" stroke-dasharray="25.1 251.3" stroke-dashoffset="-226.2"></circle>
+                                    
+                                    <g class="donut-text">
+                                        <text x="50" y="47" class="donut-text-number">10K+</text>
+                                        <text x="50" y="58" class="donut-text-label">Detections</text>
+                                    </g>
+                                </svg>
+                                
+                                <div class="donut-legend">
+                                    <div class="legend-item"><span class="legend-color bg-green"></span><span>Cars (54%)</span></div>
+                                    <div class="legend-item"><span class="legend-color bg-blue"></span><span>Motorcycles (22%)</span></div>
+                                    <div class="legend-item"><span class="legend-color bg-yellow"></span><span>Auto-Rickshaws (14%)</span></div>
+                                    <div class="legend-item"><span class="legend-color bg-red"></span><span>Trucks & Buses (10%)</span></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- System throughput benchmarking -->
+                        <div class="card-panel">
+                            <div class="panel-header">
+                                <div class="panel-title">
+                                    <i class="fa-solid fa-bolt text-cyan"></i>
+                                    <span>System Throughput FPS (NVIDIA RTX 3080)</span>
+                                </div>
+                            </div>
+                            <div class="fps-comparison-wrapper">
+                                <div class="fps-gauge-container">
+                                    <div class="fps-dial">
+                                        <div class="dial-bg"></div>
+                                        <div class="dial-fill" style="transform: rotate(102deg);"></div> <!-- 28.4 FPS out of 50 max (102deg / 180deg * 100 = 56%) -->
+                                        <div class="dial-readout">
+                                            <span class="fps-val animate-pulse">28.4</span>
+                                            <span class="fps-lbl">LIVE FPS</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="fps-comparison-stats">
+                                    <div class="comparison-metric-row">
+                                        <span class="lbl">YOLOv8m + DeepSORT (Proposed)</span>
+                                        <div class="metric-num-wrap">
+                                            <strong class="text-green">28.4 FPS</strong>
+                                            <span class="badge bg-green-dim">Target 30 FPS Met</span>
+                                        </div>
+                                    </div>
+                                    <div class="comparison-metric-row">
+                                        <span class="lbl">YOLOv5 + DeepSORT (Baseline)</span>
+                                        <div class="metric-num-wrap">
+                                            <strong>22.1 FPS</strong>
+                                            <span>Sub-realtime</span>
+                                        </div>
+                                    </div>
+                                    <div class="comparison-metric-row">
+                                        <span class="lbl">Inference Latency Per Frame</span>
+                                        <div class="metric-num-wrap text-cyan">
+                                            <strong>35.2 ms</strong>
+                                        </div>
+                                    </div>
+                                    <p class="chart-footnote"><i class="fa-solid fa-shield-halved"></i> Note: The proposed model utilizes YOLOv8m's anchor-free detection head, achieving high classification confidence with a latency overhead of just ~35ms, allowing seamless real-time processing of 1080p feeds on standard edge servers.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: SYSTEM ARCHITECTURE WORKFLOW -->
+            <section class="tab-content" id="architecture-tab">
+                <div class="card-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-diagram-project text-cyan"></i>
+                            <span>Modular Architecture & Seven-Module Pipeline Flowchart (Fig. 1)</span>
+                        </div>
+                    </div>
+                    
+                    <div class="architecture-explorer">
+                        <p class="panel-desc">Interactive overview of the system. Hover over any stage in the pipeline to see detailed specifications from your research paper.</p>
+                        
+                        <div class="workflow-diagram-container">
+                            <svg class="workflow-svg" viewBox="0 0 800 650">
+                                <defs>
+                                    <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#00f5a0" />
+                                        <stop offset="100%" stop-color="#00d2ff" />
+                                    </linearGradient>
+                                    <linearGradient id="purpleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#7000ff" />
+                                        <stop offset="100%" stop-color="#00d2ff" />
+                                    </linearGradient>
+                                    <linearGradient id="redGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#ff3860" />
+                                        <stop offset="100%" stop-color="#ffd200" />
+                                    </linearGradient>
+                                    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+                                        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#00d2ff" flood-opacity="0.25"/>
+                                    </filter>
+                                    <filter id="glow-red" x="-10%" y="-10%" width="120%" height="120%">
+                                        <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#ff3860" flood-opacity="0.35"/>
+                                    </filter>
+                                </defs>
+
+                                <!-- MODULE 1 -->
+                                <g class="node-group" data-module="camera" filter="url(#shadow)">
+                                    <rect class="node-rect active" x="250" y="20" width="300" height="50" rx="6" />
+                                    <text class="node-title" x="400" y="45">1. CCTV Video Feed (1080p @ 30fps)</text>
+                                </g>
+                                
+                                <path class="flow-line" d="M 400 70 L 400 100" />
+                                <polygon class="arrowhead" points="400,100 396,92 404,92" />
+
+                                <!-- MODULE 2 -->
+                                <g class="node-group" data-module="preprocess" filter="url(#shadow)">
+                                    <rect class="node-rect" x="250" y="100" width="300" height="50" rx="6" />
+                                    <text class="node-title" x="400" y="125">2. Preprocessing (Resize 640px, CLAHE)</text>
+                                </g>
+
+                                <path class="flow-line" d="M 400 150 L 400 180" />
+                                <polygon class="arrowhead" points="400,180 396,172 404,172" />
+
+                                <!-- MODULE 3 -->
+                                <g class="node-group" data-module="detection" filter="url(#shadow)">
+                                    <rect class="node-rect" x="220" y="180" width="360" height="60" rx="6" />
+                                    <text class="node-title font-bold" x="400" y="205">3. Vehicle Detection: YOLOv8m (Fine-tuned)</text>
+                                    <text class="node-subtitle" x="400" y="225">Detects Cars, Buses, Motorcycles, Rickshaws, Trucks</text>
+                                </g>
+
+                                <path class="flow-line" d="M 400 240 L 400 270" />
+                                <polygon class="arrowhead" points="400,270 396,262 404,262" />
+
+                                <!-- MODULE 4 -->
+                                <g class="node-group" data-module="tracking" filter="url(#shadow)">
+                                    <rect class="node-rect" x="220" y="270" width="360" height="60" rx="6" />
+                                    <text class="node-title font-bold" x="400" y="295">4. Multi-Object Tracking: DeepSORT</text>
+                                    <text class="node-subtitle" x="400" y="315">Kalman Filtering & Custom Cosine Appearance Re-ID</text>
+                                </g>
+
+                                <path class="flow-line" d="M 400 330 L 400 360" />
+                                <polygon class="arrowhead" points="400,360 396,352 404,352" />
+
+                                <!-- MODULE 5: SIGNAL CHECK DECISION BRANCH -->
+                                <g class="node-group decision" data-module="violation-check" filter="url(#shadow)">
+                                    <polygon class="decision-rhombus" points="400,360 520,400 400,440 280,400" />
+                                    <text class="decision-title" x="400" y="398">5. IS SIGNAL RED?</text>
+                                    <text class="decision-subtitle" x="400" y="415">CLIP Classifier / HSV ROI State</text>
+                                </g>
+
+                                <!-- LEFT BRANCH: YES (VIOLATION CHECK) -->
+                                <path class="flow-line branch" d="M 280 400 L 150 400 L 150 470" />
+                                <polygon class="arrowhead" points="150,470 146,462 154,462" />
+                                <text class="branch-label font-bold text-red" x="200" y="390">[YES] Crossing Stop Line?</text>
+
+                                <!-- RIGHT BRANCH: NO (SPEED ESTIMATION) -->
+                                <path class="flow-line branch" d="M 520 400 L 650 400 L 650 470" />
+                                <polygon class="arrowhead" points="650,470 646,462 654,462" />
+                                <text class="branch-label font-bold text-green" x="600" y="390">[NO] Speed Estimation</text>
+
+                                <!-- MODULE 5B (LEFT): RED LIGHT ALARM -->
+                                <g class="node-group violation-action" data-module="red-light-violation" filter="url(#glow-red)">
+                                    <rect class="node-rect red-border" x="20" y="470" width="260" height="50" rx="6" />
+                                    <text class="node-title text-red font-bold" x="150" y="495">🚨 RED LIGHT VIOLATION</text>
+                                    <text class="node-subtitle text-red" x="150" y="512">Capture Frame & Trigger ANPR</text>
+                                </g>
+
+                                <!-- MODULE 5C (RIGHT): SPEED CHECK DECISION -->
+                                <g class="node-group speed-check" data-module="speed-check" filter="url(#shadow)">
+                                    <rect class="node-rect" x="520" y="470" width="260" height="50" rx="6" />
+                                    <text class="node-title font-bold" x="650" y="495">Speed > Posted Limit?</text>
+                                    <text class="node-subtitle" x="650" y="512">Optical Flow Camera Calibration</text>
+                                </g>
+
+                                <!-- FLOW LINE FROM YES/SPEEDING TO ANPR -->
+                                <path class="flow-line" d="M 150 520 L 150 560 L 250 560" />
+                                <path class="flow-line" d="M 650 520 L 650 560 L 550 560" />
+                                
+                                <path class="flow-line" d="M 400 520 L 400 560" />
+                                <polygon class="arrowhead" points="400,560 396,552 404,552" />
+
+                                <!-- MODULE 6: ANPR PIPELINE -->
+                                <g class="node-group" data-module="anpr" filter="url(#shadow)">
+                                    <rect class="node-rect" x="250" y="540" width="300" height="50" rx="6" />
+                                    <text class="node-title font-bold" x="400" y="565">6. ANPR: WPOD-Net + Tesseract 5.0</text>
+                                    <text class="node-subtitle" x="400" y="582">Plate Extraction -> 94.2% Lexicon Accuracy</text>
+                                </g>
+
+                                <path class="flow-line" d="M 400 590 L 400 620" />
+                                <polygon class="arrowhead" points="400,620 396,612 404,612" />
+
+                                <!-- MODULE 7: DATABASE & DIGITAL CHALLAN -->
+                                <g class="node-group" data-module="challan" filter="url(#shadow)">
+                                    <rect class="node-rect active" x="250" y="620" width="300" height="40" rx="6" />
+                                    <text class="node-title font-bold" x="400" y="644">7. MySQL DB Logging & Digital Challan</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Side panel that updates based on hovered module -->
+                        <div class="architecture-sidebar border-cyan">
+                            <div class="arch-card-header">
+                                <h3 id="arch-node-title">Pipeline Architecture Details</h3>
+                                <span class="badge bg-cyan-dim" id="arch-node-module">Hover a Block</span>
+                            </div>
+                            <div class="arch-card-body" id="arch-node-body">
+                                <p class="placeholder-text"><i class="fa-solid fa-arrow-pointer animate-pulse"></i> Move your cursor over any stage in the SVG workflow diagram to read its specific research methodology, training data, mathematical formulations, and operational metrics directly from the paper.</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: RESEARCH PAPER VIEW -->
+            <section class="tab-content" id="paper-tab">
+                <div class="paper-layout card-panel">
+                    
+                    <div class="paper-header-block">
+                        <span class="paper-journal"><i class="fa-solid fa-award"></i> IEEE TRANSACTIONS ON INTELLIGENT TRANSPORTATION SYSTEMS (ITMS)</span>
+                        <h2>AI-Driven Traffic Violation Detection System</h2>
+                        <div class="paper-authors">
+                            <span>Author Reference Framework</span> • <span>Regional RTO Smart Surveillance Project</span>
+                        </div>
+                    </div>
+
+                    <div class="paper-nav-tabs">
+                        <button class="paper-nav-btn active" data-sec="abstract">Abstract</button>
+                        <button class="paper-nav-btn" data-sec="intro">Introduction & Survey</button>
+                        <button class="paper-nav-btn" data-sec="system">Proposed Architecture</button>
+                        <button class="paper-nav-btn" data-sec="experiment">Experimental Setup</button>
+                        <button class="paper-nav-btn" data-sec="conclusion">Conclusions & Scope</button>
+                    </div>
+
+                    <div class="paper-body-content" id="paper-body-viewer">
+                        <!-- Content will load dynamically from app.js -->
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- TAB 6: CODE STUDIO -->
+            <section class="tab-content" id="codestudio-tab">
+                <div class="code-layout card-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-code text-cyan"></i>
+                            <span>Python Deep-Learning Framework Explorer (`traffic .py`)</span>
+                        </div>
+                        <span class="badge bg-slate-dim">PyTorch 2.0 / YOLOv8</span>
+                    </div>
+
+                    <div class="code-explorer-split">
+                        <div class="code-tree">
+                            <button class="code-tree-item active" data-file="detector">
+                                <i class="fa-brands fa-python text-yellow"></i>
+                                <span>Vehicle Detector Class</span>
+                            </button>
+                            <button class="code-tree-item" data-file="tracker">
+                                <i class="fa-brands fa-python text-yellow"></i>
+                                <span>Centroid Tracker</span>
+                            </button>
+                            <button class="code-tree-item" data-file="ocr">
+                                <i class="fa-brands fa-python text-yellow"></i>
+                                <span>License Plate Recognizer</span>
+                            </button>
+                            <button class="code-tree-item" data-file="violation">
+                                <i class="fa-brands fa-python text-yellow"></i>
+                                <span>Violation Classifier</span>
+                            </button>
+                            <button class="code-tree-item" data-file="main">
+                                <i class="fa-brands fa-python text-yellow"></i>
+                                <span>Main Video Loop</span>
+                            </button>
+                        </div>
+
+                        <div class="code-viewer-panel">
+                            <div class="code-header">
+                                <span class="code-filename" id="code-filename-label">traffic_detector.py</span>
+                                <button class="btn-copy" id="btn-copy-code" title="Copy Code"><i class="fa-regular fa-copy"></i> Copy</button>
+                            </div>
+                            <pre><code class="code-snippet-box" id="code-box">Loading...</code></pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: PROJECT FILES EXPLORER -->
+            <section class="tab-content" id="files-tab">
+                <div class="card-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-folder-open text-cyan"></i>
+                            <span>Local Project Workspace File System</span>
+                        </div>
+                        <span class="badge bg-cyan-dim">Root: /untitled folder/</span>
+                    </div>
+
+                    <div class="files-grid-explorer" id="files-grid-list">
+                        <!-- Populated by app.js -->
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- DIGITAL CHALLAN POPUP MODAL -->
+    <div class="modal-backdrop" id="challan-modal">
+        <div class="challan-modal-card">
+            
+            <div class="challan-ribbon bg-red-gradient">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                <span>OFFICIAL DIGITAL TRAFFIC CHALLAN</span>
+            </div>
+
+            <div class="challan-receipt-wrapper">
+                
+                <!-- Government / Department Header -->
+                <div class="receipt-header">
+                    <div class="rto-seal-holder">
+                        <!-- Custom SVG RTO Seal -->
+                        <svg class="rto-seal-svg" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="38" fill="none" stroke="#2b3b5c" stroke-width="2"></circle>
+                            <circle cx="40" cy="40" r="34" fill="none" stroke="#2b3b5c" stroke-width="1" stroke-dasharray="2 2"></circle>
+                            <text x="40" y="25" text-anchor="middle" font-size="6" fill="#7d8ca3" font-weight="bold">GOVERNMENT OF INDIA</text>
+                            <text x="40" y="37" text-anchor="middle" font-size="7" fill="#00d2ff" font-weight="bold">R.T.O.</text>
+                            <text x="40" y="47" text-anchor="middle" font-size="6" fill="#7d8ca3" font-weight="bold">DEPARTMENT</text>
+                            <text x="40" y="60" text-anchor="middle" font-size="5" fill="#7d8ca3">TRAFFIC SENTINEL</text>
+                        </svg>
+                    </div>
+                    <div class="receipt-header-text">
+                        <h3>MINISTRY OF ROAD TRANSPORT & HIGHWAYS</h3>
+                        <h4>NATIONAL TRAFFIC VIOLATION ENFORCEMENT PORTAL</h4>
+                        <span class="challan-id">CHALLAN REF: <strong id="challan-ref-id">TS-2026-82937A</strong></span>
+                    </div>
+                </div>
+
+                <!-- Split view of Crop Frame and Bounding details -->
+                <div class="receipt-body">
+                    
+                    <div class="receipt-evidence">
+                        <div class="evidence-title"><i class="fa-solid fa-camera"></i> PHOTOGRAPHIC INFRACTION EVIDENCE</div>
+                        <div class="evidence-frame-container">
+                            <canvas id="challan-crop-canvas" width="300" height="180"></canvas>
+                            <div class="evidence-overlay-hud">
+                                <span id="evidence-hud-timestamp">FRAME: 100</span>
+                                <span class="badge bg-red-dim" id="evidence-hud-violation">RED LIGHT JUMP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="receipt-details">
+                        <div class="details-section-title"><i class="fa-solid fa-list-check"></i> CITATION DETAILS</div>
+                        
+                        <div class="details-grid">
+                            <div class="detail-row">
+                                <span class="lbl">Date & Time:</span>
+                                <strong id="challan-time">2026-05-26 22:54:00</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span class="lbl">Infraction Type:</span>
+                                <strong class="text-red" id="challan-violation-type">RED LIGHT VIOLATION</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span class="lbl">Vehicle Classification:</span>
+                                <strong id="challan-vehicle-type">Motorcycle (Two-Wheeler)</strong>
+                            </div>
+                            <div class="detail-row">
+                                <span class="lbl">ANPR Decoded Plate:</span>
+                                <span class="receipt-plate-badge" id="challan-plate">KA 51 MB 8234</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="lbl">Measured Speed:</span>
+                                <strong id="challan-speed">12 km/h</strong>
+                            </div>
+                            <div class="detail-row border-top-dashed pt-10">
+                                <span class="lbl font-lg font-bold">PENALTY CHARGE:</span>
+                                <strong class="text-red font-lg font-bold" id="challan-penalty-amount">₹1,000 INR</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Bar with barcode and seals -->
+                <div class="receipt-footer">
+                    <div class="barcode-area">
+                        <!-- Custom styled barcode -->
+                        <div class="barcode-lines"></div>
+                        <span class="barcode-number">*TS-RTO-2026-KA51MB8234-VALID*</span>
+                    </div>
+
+                    <div class="receipt-sig">
+                        <div class="signature-line"></div>
+                        <span>Digitally Signed By</span>
+                        <strong>TRAFFIC SENTINEL API</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="modal-actions">
+                <button class="btn-primary flex-grow" id="btn-pay-challan">
+                    <i class="fa-solid fa-credit-card"></i> Proceed To Payment Portal (Gateway)
+                </button>
+                <button class="btn-secondary" id="btn-close-challan">
+                    Dismiss Challan Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
