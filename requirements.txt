@@ -1,0 +1,14 @@
+# Core Deep-Learning & Computer Vision requirements
+numpy
+opencv-python
+pillow
+requests
+torch
+torchvision
+transformers
+accelerate
+easyocr
+ultralytics
+
+# Zero-Shot CLIP classifier (OpenAI)
+git+https://github.com/openai/CLIP.git
